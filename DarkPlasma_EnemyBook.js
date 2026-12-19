@@ -1,11 +1,12 @@
-// DarkPlasma_EnemyBook 6.0.0
+// DarkPlasma_EnemyBook 6.1.0
 // Copyright (c) 2020 DarkPlasma
 // This software is released under the MIT license.
 // http://opensource.org/licenses/mit-license.php
 
 /**
- * 2026/12/19 6.0.0 旧座標インターフェースの削除
- * 2026/12/19 5.9.0 表示座標関連インターフェース追加
+ * 2026/12/19 6.1.0 名前座標インターフェースの追加
+ *            6.0.0 旧座標インターフェースの削除
+ *            5.9.0 表示座標関連インターフェース追加
  * 2026/06/07 5.8.0 表示座標関連インターフェース追加
  *            5.7.0 表示座標関連インターフェース追加
  * 2026/01/08 5.6.0 ドロップアイテム描画インターフェース追加
@@ -208,7 +209,7 @@
  * @desc Clear enemy book.
  *
  * @help
- * version: 6.0.0
+ * version: 6.1.0
  * The original plugin is RMMV official plugin written by Yoji Ojima.
  * Arranged by DarkPlasma.
  *
@@ -409,7 +410,7 @@
  * @desc 図鑑の内容を初期化します。
  *
  * @help
- * version: 6.0.0
+ * version: 6.1.0
  * このプラグインはYoji Ojima氏によって書かれたRPGツクール公式プラグインを元に
  * DarkPlasmaが改変を加えたものです。
  *
@@ -1160,7 +1161,7 @@
       }
       this._enemySprite.setHue(enemy.battlerHue);
       this.resetTextColor();
-      this.drawText(enemy.name, 0, 0, 0);
+      this.drawText(enemy.name, this.nameX(), this.nameY(), 0);
       this.drawPage();
     }
     columnX(col) {
@@ -1173,6 +1174,12 @@
       return this.columnX(1);
     }
     levelY() {
+      return 0;
+    }
+    nameX() {
+      return this.columnX(0);
+    }
+    nameY() {
       return 0;
     }
     statusX() {
