@@ -1,10 +1,12 @@
-// DarkPlasma_EnemyBook 6.1.0
+// DarkPlasma_EnemyBook 6.2.0
 // Copyright (c) 2020 DarkPlasma
 // This software is released under the MIT license.
 // http://opensource.org/licenses/mit-license.php
 
 /**
- * 2026/12/19 6.1.0 名前座標インターフェースの追加
+ * 2026/12/19 6.2.0 ステータスウィンドウの表示座標を外部から設定するインターフェースを追加
+ *                  経験値ラベルの描画位置がX座標の設定に追従しない不具合を修正
+ *            6.1.0 名前座標インターフェースの追加
  *            6.0.0 旧座標インターフェースの削除
  *            5.9.0 表示座標関連インターフェース追加
  * 2026/06/07 5.8.0 表示座標関連インターフェース追加
@@ -209,7 +211,7 @@
  * @desc Clear enemy book.
  *
  * @help
- * version: 6.1.0
+ * version: 6.2.0
  * The original plugin is RMMV official plugin written by Yoji Ojima.
  * Arranged by DarkPlasma.
  *
@@ -410,7 +412,7 @@
  * @desc 図鑑の内容を初期化します。
  *
  * @help
- * version: 6.1.0
+ * version: 6.2.0
  * このプラグインはYoji Ojima氏によって書かれたRPGツクール公式プラグインを元に
  * DarkPlasmaが改変を加えたものです。
  *
@@ -1103,9 +1105,36 @@
       this._enemySprite = new Sprite();
       this._enemySprite.anchor.x = 0.5;
       this._enemySprite.anchor.y = 0.5;
-      this._enemySprite.x = settings.enemyImageView.x;
-      this._enemySprite.y = settings.enemyImageView.y;
+      this.updateEnemySpritePosition();
       this.addChildToBack(this._enemySprite);
+    }
+    updateEnemySpritePosition() {
+      this._enemySprite.x = this.enemyImageX();
+      this._enemySprite.y = this.enemyImageY();
+    }
+    /**
+     * 表示座標を設定する
+     * 指定しなかった項目は現在の設定を維持する
+     */
+    setOptions(options) {
+      const current = this.options();
+      Object.keys(options).forEach((key) => {
+        current[key] = options[key];
+      });
+      this.updateEnemySpritePosition();
+      this.refresh();
+    }
+    options() {
+      if (!this._options) {
+        this._options = {};
+      }
+      return this._options;
+    }
+    enemyImageX() {
+      return this.options().enemyImageX ?? settings.enemyImageView.x;
+    }
+    enemyImageY() {
+      return this.options().enemyImageY ?? settings.enemyImageView.y;
     }
     maxCols() {
       return 2;
@@ -1171,61 +1200,63 @@
       return Math.floor(this.contentsWidth() / this.maxCols()) - this.itemPadding();
     }
     levelX() {
-      return this.columnX(1);
+      return this.options().levelX ?? this.columnX(1);
     }
     levelY() {
-      return 0;
+      return this.options().levelY ?? 0;
     }
     nameX() {
-      return this.columnX(0);
+      return this.options().nameX ?? this.columnX(0);
     }
     nameY() {
-      return 0;
+      return this.options().nameY ?? 0;
     }
     statusX() {
-      return this.columnX(1);
+      return this.options().statusX ?? this.columnX(1);
     }
     statusY() {
-      return this.lineHeight() + this.itemPadding();
+      return this.options().statusY ?? this.lineHeight() + this.itemPadding();
     }
     expX() {
-      return this.columnX(0);
+      return this.options().expX ?? this.columnX(0);
     }
     goldX() {
-      return this.expX() + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
+      return this.options().goldX ?? this.expX() + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
     }
     expY() {
-      return this.lineHeight() * 9 + this.itemPadding();
+      return this.options().expY ?? this.lineHeight() * 9 + this.itemPadding();
     }
     goldY() {
-      return this.expY();
+      return this.options().goldY ?? this.expY();
     }
     dropItemsX() {
-      return this.columnX(0);
+      return this.options().dropItemsX ?? this.columnX(0);
     }
     dropItemsY() {
-      return this.lineHeight() * 6 + this.itemPadding();
+      return this.options().dropItemsY ?? this.lineHeight() * 6 + this.itemPadding();
     }
     weakX() {
-      return this.columnX(0);
+      return this.options().weakX ?? this.columnX(0);
     }
     weakY() {
-      return this.lineHeight() * 10 + this.itemPadding();
+      return this.options().weakY ?? this.lineHeight() * 10 + this.itemPadding();
     }
     weakAndResistWidth() {
       return this.columnWidth();
     }
     resistX() {
-      return this.columnX(0);
+      return this.options().resistX ?? this.columnX(0);
     }
     resistY() {
-      return this.lineHeight() * (11 + this._weakLines) + this.itemPadding();
+      return this.options().resistY ?? this.lineHeight() * (11 + this._weakLines) + this.itemPadding();
     }
     noEffectX() {
-      return this.columnX(0);
+      return this.options().noEffectX ?? this.columnX(0);
     }
     noEffectY() {
-      return this.lineHeight() * (12 + this._weakLines + this._resistLines) + this.itemPadding();
+      return (
+        this.options().noEffectY ?? this.lineHeight() * (12 + this._weakLines + this._resistLines) + this.itemPadding()
+      );
     }
     drawPage() {
       const enemy = this._enemy;
@@ -1254,10 +1285,13 @@
       }
     }
     descriptionX() {
-      return settings.devideResistAndNoEffect ? this.contentsWidth() / 2 + this.itemPadding() / 2 : 0;
+      return (
+        this.options().descriptionX ??
+        (settings.devideResistAndNoEffect ? this.contentsWidth() / 2 + this.itemPadding() / 2 : 0)
+      );
     }
     descriptionY() {
-      return this.itemPadding() + this.lineHeight() * 14;
+      return this.options().descriptionY ?? this.itemPadding() + this.lineHeight() * 14;
     }
     descriptionWidth() {
       return this.innerWidth - this.descriptionX();
@@ -1308,7 +1342,7 @@
       this.resetTextColor();
       this.drawText(`${enemy.exp}`, x, y, this.expWidth(), 'right');
       this.changeTextColor(this.systemColor());
-      this.drawText(TextManager.expA, this.expWidth() + 6, y, 0);
+      this.drawText(TextManager.expA, x + this.expWidth() + 6, y, 0);
       this.drawGold(this.goldX(), this.goldY());
     }
     drawGold(x, y) {
