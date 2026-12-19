@@ -1,9 +1,10 @@
-// DarkPlasma_EnemyBook 5.8.0
+// DarkPlasma_EnemyBook 5.9.0
 // Copyright (c) 2020 DarkPlasma
 // This software is released under the MIT license.
 // http://opensource.org/licenses/mit-license.php
 
 /**
+ * 2026/12/19 5.9.0 表示座標関連インターフェース追加
  * 2026/06/07 5.8.0 表示座標関連インターフェース追加
  *            5.7.0 表示座標関連インターフェース追加
  * 2026/01/08 5.6.0 ドロップアイテム描画インターフェース追加
@@ -206,7 +207,7 @@
  * @desc Clear enemy book.
  *
  * @help
- * version: 5.8.0
+ * version: 5.9.0
  * The original plugin is RMMV official plugin written by Yoji Ojima.
  * Arranged by DarkPlasma.
  *
@@ -407,7 +408,7 @@
  * @desc 図鑑の内容を初期化します。
  *
  * @help
- * version: 5.8.0
+ * version: 5.9.0
  * このプラグインはYoji Ojima氏によって書かれたRPGツクール公式プラグインを元に
  * DarkPlasmaが改変を加えたものです。
  *
@@ -1182,8 +1183,20 @@
     expAndGoldX() {
       return this.columnX(0);
     }
+    expX() {
+      return this.columnX(0);
+    }
+    goldX() {
+      return this.expX() + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
+    }
     expAndGoldY() {
       return this.lineHeight() * 9 + this.itemPadding();
+    }
+    expY() {
+      return this.expAndGoldY();
+    }
+    goldY() {
+      return this.expY();
     }
     dropItemsX() {
       return this.columnX(0);
@@ -1294,11 +1307,14 @@
       this.drawText(`${enemy.exp}`, x, y, this.expWidth(), 'right');
       this.changeTextColor(this.systemColor());
       this.drawText(TextManager.expA, this.expWidth() + 6, y, 0);
-      const goldX = x + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
+      this.drawGold(this.goldX(), this.goldY());
+    }
+    drawGold(x, y) {
+      const enemy = this._enemy;
       this.resetTextColor();
-      this.drawText(`${enemy.gold}`, goldX, y, this.goldWidth(), 'right');
+      this.drawText(`${enemy.gold}`, x, y, this.goldWidth(), 'right');
       this.changeTextColor(this.systemColor());
-      this.drawText(TextManager.currencyUnit, goldX + this.goldWidth() + 6, y, 0);
+      this.drawText(TextManager.currencyUnit, x + this.goldWidth() + 6, y, 0);
     }
     /**
      * ドロップアイテムを描画する
