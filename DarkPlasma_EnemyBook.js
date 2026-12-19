@@ -1,9 +1,10 @@
-// DarkPlasma_EnemyBook 5.9.0
+// DarkPlasma_EnemyBook 6.0.0
 // Copyright (c) 2020 DarkPlasma
 // This software is released under the MIT license.
 // http://opensource.org/licenses/mit-license.php
 
 /**
+ * 2026/12/19 6.0.0 旧座標インターフェースの削除
  * 2026/12/19 5.9.0 表示座標関連インターフェース追加
  * 2026/06/07 5.8.0 表示座標関連インターフェース追加
  *            5.7.0 表示座標関連インターフェース追加
@@ -207,7 +208,7 @@
  * @desc Clear enemy book.
  *
  * @help
- * version: 5.9.0
+ * version: 6.0.0
  * The original plugin is RMMV official plugin written by Yoji Ojima.
  * Arranged by DarkPlasma.
  *
@@ -408,7 +409,7 @@
  * @desc 図鑑の内容を初期化します。
  *
  * @help
- * version: 5.9.0
+ * version: 6.0.0
  * このプラグインはYoji Ojima氏によって書かれたRPGツクール公式プラグインを元に
  * DarkPlasmaが改変を加えたものです。
  *
@@ -1180,20 +1181,14 @@
     statusY() {
       return this.lineHeight() + this.itemPadding();
     }
-    expAndGoldX() {
-      return this.columnX(0);
-    }
     expX() {
       return this.columnX(0);
     }
     goldX() {
       return this.expX() + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
     }
-    expAndGoldY() {
-      return this.lineHeight() * 9 + this.itemPadding();
-    }
     expY() {
-      return this.expAndGoldY();
+      return this.lineHeight() * 9 + this.itemPadding();
     }
     goldY() {
       return this.expY();
@@ -1230,7 +1225,7 @@
       const lineHeight = this.lineHeight();
       this.drawLevel(this.levelX(), this.levelY());
       this.drawStatus(this.statusX(), this.statusY());
-      this.drawExpAndGold(this.expAndGoldX(), this.expAndGoldY());
+      this.drawExpAndGold(this.expX(), this.expY());
       this.drawDropItems(this.dropItemsX(), this.dropItemsY(), this.columnWidth());
       this._weakLines = 1;
       this._resistLines = 1;
