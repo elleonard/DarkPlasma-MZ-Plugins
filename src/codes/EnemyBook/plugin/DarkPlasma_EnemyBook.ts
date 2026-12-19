@@ -601,7 +601,7 @@ class Window_EnemyBookStatus extends Window_Selectable {
     this._enemySprite.setHue(enemy.battlerHue);
 
     this.resetTextColor();
-    this.drawText(enemy.name, 0, 0, 0);
+    this.drawText(enemy.name, this.nameX(), this.nameY(), 0);
 
     this.drawPage();
   }
@@ -619,6 +619,14 @@ class Window_EnemyBookStatus extends Window_Selectable {
   }
 
   levelY() {
+    return 0;
+  }
+
+  nameX() {
+    return this.columnX(0);
+  }
+
+  nameY() {
     return 0;
   }
 
