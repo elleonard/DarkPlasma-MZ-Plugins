@@ -6,6 +6,22 @@ import { dedent } from '@qnighy/dedent';
 const histories: PluginHistorySchema[] = [
   {
     date: "2026/12/19",
+    version: "6.3.0",
+    description: "弱点/耐性/無効の属性/ステート/弱体を分けて表示する設定を追加",
+  },
+  {
+    description: "ドロップ確率の表示幅を外部から設定するインターフェースを追加",
+  },
+  {
+    description: "ドロップアイテム名及びドロップ確率の表示幅を列幅から独立させ、デフォルトをパラメータ名及びパラメータの表示幅と同値に変更",
+  },
+  {
+    description: "属性/ステート/弱体の分割表示及び耐性と無効の分割表示の判定インターフェースを追加",
+  },
+  {
+    description: "属性/ステート/弱体を分けて表示する場合のラベル取得インターフェースを追加",
+  },
+  {
     version: "6.2.0",
     description: "ステータスウィンドウの表示座標を外部から設定するインターフェースを追加",
   },
@@ -530,6 +546,173 @@ const parameters = [
       default: {
         ja: "無効属性/ステート/弱体",
         en: "No Effect",
+      },
+    }
+  ),
+  createBooleanParam(
+    "devideElementStateAndDebuff",
+    {
+      text: {
+        ja: "属性/ステート/弱体を分ける",
+        en: "Devide elements, states and debuffs",
+      },
+      description: {
+        ja: "弱点/耐性/無効それぞれについて、属性/ステート/弱体を横に並べて分けて表示します",
+        en: "Display elements, states and debuffs in separate columns for weak, resist and no effect.",
+      },
+      default: false,
+    }
+  ),
+  createStringParam(
+    "weakElementLabel",
+    {
+      text: {
+        ja: "弱点属性ラベル",
+        en: "Weak Element Label",
+      },
+      description: {
+        ja: "属性/ステート/弱体を分ける場合の弱点属性のラベルを設定します",
+        en: "Label for weak elements when devided.",
+      },
+      default: {
+        ja: "弱点属性",
+        en: "Weak Elements",
+      },
+    }
+  ),
+  createStringParam(
+    "weakStateLabel",
+    {
+      text: {
+        ja: "弱点ステートラベル",
+        en: "Weak State Label",
+      },
+      description: {
+        ja: "属性/ステート/弱体を分ける場合の弱点ステートのラベルを設定します",
+        en: "Label for weak states when devided.",
+      },
+      default: {
+        ja: "弱点ステート",
+        en: "Weak States",
+      },
+    }
+  ),
+  createStringParam(
+    "weakDebuffLabel",
+    {
+      text: {
+        ja: "有効弱体ラベル",
+        en: "Weak Debuff Label",
+      },
+      description: {
+        ja: "属性/ステート/弱体を分ける場合の有効弱体のラベルを設定します",
+        en: "Label for weak debuffs when devided.",
+      },
+      default: {
+        ja: "有効弱体",
+        en: "Weak Debuffs",
+      },
+    }
+  ),
+  createStringParam(
+    "resistElementLabel",
+    {
+      text: {
+        ja: "耐性属性ラベル",
+        en: "Resist Element Label",
+      },
+      description: {
+        ja: "属性/ステート/弱体を分ける場合の耐性属性のラベルを設定します",
+        en: "Label for resist elements when devided.",
+      },
+      default: {
+        ja: "耐性属性",
+        en: "Resist Elements",
+      },
+    }
+  ),
+  createStringParam(
+    "resistStateLabel",
+    {
+      text: {
+        ja: "耐性ステートラベル",
+        en: "Resist State Label",
+      },
+      description: {
+        ja: "属性/ステート/弱体を分ける場合の耐性ステートのラベルを設定します",
+        en: "Label for resist states when devided.",
+      },
+      default: {
+        ja: "耐性ステート",
+        en: "Resist States",
+      },
+    }
+  ),
+  createStringParam(
+    "resistDebuffLabel",
+    {
+      text: {
+        ja: "耐性弱体ラベル",
+        en: "Resist Debuff Label",
+      },
+      description: {
+        ja: "属性/ステート/弱体を分ける場合の耐性弱体のラベルを設定します",
+        en: "Label for resist debuffs when devided.",
+      },
+      default: {
+        ja: "耐性弱体",
+        en: "Resist Debuffs",
+      },
+    }
+  ),
+  createStringParam(
+    "noEffectElementLabel",
+    {
+      text: {
+        ja: "無効属性ラベル",
+        en: "No Effect Element Label",
+      },
+      description: {
+        ja: "属性/ステート/弱体を分ける場合の無効属性のラベルを設定します",
+        en: "Label for no effect elements when devided.",
+      },
+      default: {
+        ja: "無効属性",
+        en: "No Effect Elements",
+      },
+    }
+  ),
+  createStringParam(
+    "noEffectStateLabel",
+    {
+      text: {
+        ja: "無効ステートラベル",
+        en: "No Effect State Label",
+      },
+      description: {
+        ja: "属性/ステート/弱体を分ける場合の無効ステートのラベルを設定します",
+        en: "Label for no effect states when devided.",
+      },
+      default: {
+        ja: "無効ステート",
+        en: "No Effect States",
+      },
+    }
+  ),
+  createStringParam(
+    "noEffectDebuffLabel",
+    {
+      text: {
+        ja: "無効弱体ラベル",
+        en: "No Effect Debuff Label",
+      },
+      description: {
+        ja: "属性/ステート/弱体を分ける場合の無効弱体のラベルを設定します",
+        en: "Label for no effect debuffs when devided.",
+      },
+      default: {
+        ja: "無効弱体",
+        en: "No Effect Debuffs",
       },
     }
   ),

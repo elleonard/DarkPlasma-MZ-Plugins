@@ -135,8 +135,32 @@ type Window_EnemyBookStatusOptions = {
   resistY?: number;
   noEffectX?: number;
   noEffectY?: number;
+  /**
+   * 以下は属性/ステート/弱体を分けて表示する場合のステート及び弱体の座標
+   * 属性の座標はweakX/Y, resistX/Y, noEffectX/Yを使用する
+   */
+  weakStateX?: number;
+  weakStateY?: number;
+  weakDebuffX?: number;
+  weakDebuffY?: number;
+  resistStateX?: number;
+  resistStateY?: number;
+  resistDebuffX?: number;
+  resistDebuffY?: number;
+  noEffectStateX?: number;
+  noEffectStateY?: number;
+  noEffectDebuffX?: number;
+  noEffectDebuffY?: number;
   descriptionX?: number;
   descriptionY?: number;
+  /**
+   * ドロップアイテム名の表示幅
+   */
+  dropItemNameWidth?: number;
+  /**
+   * ドロップ確率の表示幅
+   */
+  dropRateWidth?: number;
 };
 
 declare interface Window_EnemyBookStatus extends Window_Selectable {
@@ -156,12 +180,53 @@ declare interface Window_EnemyBookStatus extends Window_Selectable {
   drawLevel(x: number, y: number): void;
   drawStatus(x: number, y: number): void;
   drawExpAndGold(x: number, y: number): void;
-  drawDropItems(x: number, y: number): void;
-  drawDropItem(x: number, y: number, rewardsWidth: number, dropItem: MZ.Enemy.DropItem, index: number): void;
-  drawWeakElementsAndStates(x: number, y: number): void;
-  drawResistElementsAndStates(x: number, y: number): void;
+  /**
+   * @param rewardsWidth 後方互換のために残している引数。使用しない
+   */
+  drawDropItems(x: number, y: number, rewardsWidth?: number): void;
+  /**
+   * @param rewardsWidth 後方互換のために残している引数。使用しない
+   */
+  drawDropItem(x: number, y: number, rewardsWidth: number | undefined, dropItem: MZ.Enemy.DropItem, index: number): void;
+  paramNameWidth(): number;
+  paramWidth(): number;
+  dropItemNameWidth(): number;
+  dropRateWidth(): number;
+  dropItemNameDrawableWidth(): number;
+  drawWeakElementsAndStates(x: number, y: number, width: number): void;
+  drawResistElementsAndStates(x: number, y: number, width: number): void;
   drawNoEffectElementsAndStates(x: number, y: number, width: number): void;
   drawNoEffectsLabel(x: number, y: number, width: number): void;
+
+  isDevideElementStateAndDebuff(): boolean;
+  isDevideResistAndNoEffect(): boolean;
+  drawWeakSeparately(): void;
+  drawResistSeparately(): void;
+  drawNoEffectSeparately(): void;
+  drawWeakElements(x: number, y: number, width: number): number;
+  drawWeakStates(x: number, y: number, width: number): number;
+  drawWeakDebuffs(x: number, y: number, width: number): number;
+  drawResistElements(x: number, y: number, width: number): number;
+  drawResistStates(x: number, y: number, width: number): number;
+  drawResistDebuffs(x: number, y: number, width: number): number;
+  drawNoEffectElements(x: number, y: number, width: number): number;
+  drawNoEffectStates(x: number, y: number, width: number): number;
+  drawNoEffectDebuffs(x: number, y: number, width: number): number;
+
+  maxIconsPerLine(): number;
+  maxIconsPerLineInWidth(width: number): number;
+  drawIconList(icons: number[], x: number, y: number, maxIconsPerLine: number): number;
+  drawLabelAndIcons(label: string, icons: number[], x: number, y: number, width: number, maxIconsPerLine: number): number;
+  drawSeparatedLabelAndIcons(label: string, icons: number[], x: number, y: number, width: number): number;
+  weakElementIcons(): number[];
+  weakStateIcons(): number[];
+  weakDebuffIcons(): number[];
+  resistElementIcons(): number[];
+  resistStateIcons(): number[];
+  resistDebuffIcons(): number[];
+  noEffectElementIcons(): number[];
+  noEffectStateIcons(): number[];
+  noEffectDebuffIcons(): number[];
 
   columnX(col: number): number;
   columnWidth(): number;
@@ -184,6 +249,30 @@ declare interface Window_EnemyBookStatus extends Window_Selectable {
   resistY(): number;
   noEffectX(): number;
   noEffectY(): number;
+  weakElementLabel(): string;
+  weakStateLabel(): string;
+  weakDebuffLabel(): string;
+  resistElementLabel(): string;
+  resistStateLabel(): string;
+  resistDebuffLabel(): string;
+  noEffectElementLabel(): string;
+  noEffectStateLabel(): string;
+  noEffectDebuffLabel(): string;
+  separatedColumns(): number;
+  separatedColumnX(col: number): number;
+  separatedColumnWidth(): number;
+  weakStateX(): number;
+  weakStateY(): number;
+  weakDebuffX(): number;
+  weakDebuffY(): number;
+  resistStateX(): number;
+  resistStateY(): number;
+  resistDebuffX(): number;
+  resistDebuffY(): number;
+  noEffectStateX(): number;
+  noEffectStateY(): number;
+  noEffectDebuffX(): number;
+  noEffectDebuffY(): number;
   descriptionX(): number;
   descriptionY(): number;
   descriptionWidth(): number;

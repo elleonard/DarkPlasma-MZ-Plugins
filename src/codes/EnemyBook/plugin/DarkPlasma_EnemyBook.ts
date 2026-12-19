@@ -724,6 +724,20 @@ class Window_EnemyBookStatus extends Window_Selectable {
     return this.options().noEffectY ?? this.lineHeight() * (12 + this._weakLines + this._resistLines) + this.itemPadding();
   }
 
+  /**
+   * 弱点/耐性/無効の属性/ステート/弱体を分けて表示するか
+   */
+  isDevideElementStateAndDebuff(): boolean {
+    return settings.devideElementStateAndDebuff;
+  }
+
+  /**
+   * 耐性と無効を分けて表示するか
+   */
+  isDevideResistAndNoEffect(): boolean {
+    return settings.devideResistAndNoEffect;
+  }
+
   drawPage(): void {
     const enemy = this._enemy!;
     const lineHeight = this.lineHeight();
@@ -736,14 +750,22 @@ class Window_EnemyBookStatus extends Window_Selectable {
 
     this._weakLines = 1;
     this._resistLines = 1;
-    this.drawWeakElementsAndStates(this.weakX(), this.weakY(), this.weakAndResistWidth());
-    this.drawResistElementsAndStates(this.resistX(), this.resistY(), this.weakAndResistWidth());
-    if (settings.devideResistAndNoEffect) {
-      this.drawNoEffectElementsAndStates(
-        this.noEffectX(),
-        this.noEffectY(),
-        this.weakAndResistWidth()
-      );
+    if (this.isDevideElementStateAndDebuff()) {
+      this.drawWeakSeparately();
+      this.drawResistSeparately();
+      if (this.isDevideResistAndNoEffect()) {
+        this.drawNoEffectSeparately();
+      }
+    } else {
+      this.drawWeakElementsAndStates(this.weakX(), this.weakY(), this.weakAndResistWidth());
+      this.drawResistElementsAndStates(this.resistX(), this.resistY(), this.weakAndResistWidth());
+      if (this.isDevideResistAndNoEffect()) {
+        this.drawNoEffectElementsAndStates(
+          this.noEffectX(),
+          this.noEffectY(),
+          this.weakAndResistWidth()
+        );
+      }
     }
 
     if (enemy.meta.desc1) {
@@ -754,8 +776,155 @@ class Window_EnemyBookStatus extends Window_Selectable {
     }
   }
 
+  /**
+   * 弱点の属性/ステート/弱体を分けて描画する
+   */
+  drawWeakSeparately(): void {
+    const width = this.separatedColumnWidth();
+    const lines = [
+      this.drawWeakElements(this.weakX(), this.weakY(), width),
+      this.drawWeakStates(this.weakStateX(), this.weakStateY(), width),
+    ];
+    if (settings.displayDebuffStatus) {
+      lines.push(this.drawWeakDebuffs(this.weakDebuffX(), this.weakDebuffY(), width));
+    }
+    this._weakLines = Math.max(...lines);
+  }
+
+  /**
+   * 耐性の属性/ステート/弱体を分けて描画する
+   */
+  drawResistSeparately(): void {
+    const width = this.separatedColumnWidth();
+    const lines = [
+      this.drawResistElements(this.resistX(), this.resistY(), width),
+      this.drawResistStates(this.resistStateX(), this.resistStateY(), width),
+    ];
+    if (settings.displayDebuffStatus) {
+      lines.push(this.drawResistDebuffs(this.resistDebuffX(), this.resistDebuffY(), width));
+    }
+    this._resistLines = Math.max(...lines);
+  }
+
+  /**
+   * 無効の属性/ステート/弱体を分けて描画する
+   */
+  drawNoEffectSeparately(): void {
+    const width = this.separatedColumnWidth();
+    this.drawNoEffectElements(this.noEffectX(), this.noEffectY(), width);
+    this.drawNoEffectStates(this.noEffectStateX(), this.noEffectStateY(), width);
+    if (settings.displayDebuffStatus) {
+      this.drawNoEffectDebuffs(this.noEffectDebuffX(), this.noEffectDebuffY(), width);
+    }
+  }
+
+  weakElementLabel(): string {
+    return settings.weakElementLabel;
+  }
+
+  weakStateLabel(): string {
+    return settings.weakStateLabel;
+  }
+
+  weakDebuffLabel(): string {
+    return settings.weakDebuffLabel;
+  }
+
+  resistElementLabel(): string {
+    return settings.resistElementLabel;
+  }
+
+  resistStateLabel(): string {
+    return settings.resistStateLabel;
+  }
+
+  resistDebuffLabel(): string {
+    return settings.resistDebuffLabel;
+  }
+
+  noEffectElementLabel(): string {
+    return settings.noEffectElementLabel;
+  }
+
+  noEffectStateLabel(): string {
+    return settings.noEffectStateLabel;
+  }
+
+  noEffectDebuffLabel(): string {
+    return settings.noEffectDebuffLabel;
+  }
+
+  /**
+   * 属性/ステート/弱体を分けて表示する場合の列数
+   */
+  separatedColumns(): number {
+    return 3;
+  }
+
+  /**
+   * 属性/ステート/弱体を分けて表示する場合の列のX座標
+   */
+  separatedColumnX(col: number): number {
+    return Math.floor(this.contentsWidth() / this.separatedColumns()) * col + Math.floor(this.itemPadding() / 2);
+  }
+
+  /**
+   * 属性/ステート/弱体を分けて表示する場合の列の横幅
+   */
+  separatedColumnWidth(): number {
+    return Math.floor(this.contentsWidth() / this.separatedColumns()) - this.itemPadding();
+  }
+
+  weakStateX(): number {
+    return this.options().weakStateX ?? this.separatedColumnX(1);
+  }
+
+  weakStateY(): number {
+    return this.options().weakStateY ?? this.weakY();
+  }
+
+  weakDebuffX(): number {
+    return this.options().weakDebuffX ?? this.separatedColumnX(2);
+  }
+
+  weakDebuffY(): number {
+    return this.options().weakDebuffY ?? this.weakY();
+  }
+
+  resistStateX(): number {
+    return this.options().resistStateX ?? this.separatedColumnX(1);
+  }
+
+  resistStateY(): number {
+    return this.options().resistStateY ?? this.resistY();
+  }
+
+  resistDebuffX(): number {
+    return this.options().resistDebuffX ?? this.separatedColumnX(2);
+  }
+
+  resistDebuffY(): number {
+    return this.options().resistDebuffY ?? this.resistY();
+  }
+
+  noEffectStateX(): number {
+    return this.options().noEffectStateX ?? this.separatedColumnX(1);
+  }
+
+  noEffectStateY(): number {
+    return this.options().noEffectStateY ?? this.noEffectY();
+  }
+
+  noEffectDebuffX(): number {
+    return this.options().noEffectDebuffX ?? this.separatedColumnX(2);
+  }
+
+  noEffectDebuffY(): number {
+    return this.options().noEffectDebuffY ?? this.noEffectY();
+  }
+
   descriptionX(): number {
-    return this.options().descriptionX ?? (settings.devideResistAndNoEffect ? this.contentsWidth() / 2 + this.itemPadding() / 2 : 0);
+    return this.options().descriptionX ?? (this.isDevideResistAndNoEffect() ? this.contentsWidth() / 2 + this.itemPadding() / 2 : 0);
   }
 
   descriptionY(): number {
@@ -832,8 +1001,9 @@ class Window_EnemyBookStatus extends Window_Selectable {
 
   /**
    * ドロップアイテムを描画する
+   * @param rewardsWidth 後方互換のために残している引数。使用しない
    */
-  drawDropItems(x: number, y: number, rewardsWidth: number): void {
+  drawDropItems(x: number, y: number, rewardsWidth?: number): void {
     const enemy = this._enemy!;
     const lineHeight = this.lineHeight();
     enemy.dropItems.forEach((dropItem, index) => {
@@ -844,24 +1014,49 @@ class Window_EnemyBookStatus extends Window_Selectable {
     });
   }
 
-  drawDropItem(x: number, y: number, rewardsWidth: number, dropItem: MZ.Enemy.DropItem, index: number) {
+  /**
+   * ドロップアイテム名の表示幅
+   */
+  dropItemNameWidth(): number {
+    return this.options().dropItemNameWidth ?? this.paramNameWidth();
+  }
+
+  /**
+   * ドロップ確率の表示幅
+   */
+  dropRateWidth(): number {
+    return this.options().dropRateWidth ?? this.paramWidth();
+  }
+
+  /**
+   * ドロップアイテム名の描画に使える幅
+   * ドロップ確率を表示しない場合は、ドロップ確率の表示幅も使う
+   */
+  dropItemNameDrawableWidth(): number {
+    return settings.displayDropRate ? this.dropItemNameWidth() : this.dropItemNameWidth() + this.dropRateWidth();
+  }
+
+  /**
+   * @param rewardsWidth 後方互換のために残している引数。使用しない
+   */
+  drawDropItem(x: number, y: number, rewardsWidth: number | undefined, dropItem: MZ.Enemy.DropItem, index: number) {
     const enemy = this._enemy!;
-    const displayDropRate = settings.displayDropRate;
-    const dropRateWidth = this.textWidth('0000000');
+    const nameWidth = this.dropItemNameDrawableWidth();
+    const dropRateX = x + this.dropItemNameWidth();
     if ($gameSystem.isInEnemyBookDrop(enemy, index)) {
       const item = Game_Enemy.prototype.itemObject(dropItem.kind, dropItem.dataId);
-      this.drawItemName(item, x, y, displayDropRate ? rewardsWidth - dropRateWidth : rewardsWidth);
-      this.drawDropRate(dropItem.denominator, x, y, rewardsWidth);
+      this.drawItemName(item, x, y, nameWidth);
+      this.drawDropRate(dropItem.denominator, dropRateX, y, this.dropRateWidth());
     } else {
       this.changePaintOpacity(!settings.grayOutUnknown);
       if (settings.maskUnknownDropItem) {
         this.resetTextColor();
-        this.drawText(settings.unknownData, x, y, displayDropRate ? rewardsWidth - dropRateWidth : rewardsWidth);
+        this.drawText(settings.unknownData, x, y, nameWidth);
       } else {
         const item = Game_Enemy.prototype.itemObject(dropItem.kind, dropItem.dataId);
-        this.drawItemName(item, x, y, displayDropRate ? rewardsWidth - dropRateWidth : rewardsWidth);
+        this.drawItemName(item, x, y, nameWidth);
       }
-      this.drawDropRate(dropItem.denominator, x, y, rewardsWidth);
+      this.drawDropRate(dropItem.denominator, dropRateX, y, this.dropRateWidth());
       this.changePaintOpacity(true);
     }
   }
@@ -930,47 +1125,177 @@ class Window_EnemyBookStatus extends Window_Selectable {
   }
 
   /**
-   * @param {number} x X座標
-   * @param {number} y Y座標
-   * @param {number} width 横幅
+   * 指定した横幅に収まる1行あたりのアイコン数
+   * 属性/ステート/弱体を分けて表示する場合に使用する
    */
-  drawWeakElementsAndStates(x: number, y: number, width: number): void {
-    const targetIcons = $dataSystem.elements
+  maxIconsPerLineInWidth(width: number): number {
+    return Math.max(1, Math.min(this.maxIconsPerLine(), Math.floor(width / ImageManager.iconWidth)));
+  }
+
+  /**
+   * アイコンを並べて描画する
+   * @return 描画した行数（アイコンがない場合も1行とみなす）
+   */
+  drawIconList(icons: number[], x: number, y: number, maxIconsPerLine: number): number {
+    icons.forEach((icon, index) => {
+      this.drawIcon(icon, x + 32 * (index % maxIconsPerLine), y + 32 * Math.floor(index / maxIconsPerLine));
+    });
+    return Math.max(1, Math.ceil(icons.length / maxIconsPerLine));
+  }
+
+  /**
+   * ラベルとアイコン一覧を描画する
+   * @return アイコンの行数
+   */
+  drawLabelAndIcons(label: string, icons: number[], x: number, y: number, width: number, maxIconsPerLine: number): number {
+    this.changeTextColor(this.systemColor());
+    this.drawText(label, x, y, width);
+    return this.drawIconList(icons, x, y + this.lineHeight(), maxIconsPerLine);
+  }
+
+  /**
+   * 属性/ステート/弱体を分けて表示する場合のラベルとアイコン一覧を描画する
+   * @return アイコンの行数
+   */
+  drawSeparatedLabelAndIcons(label: string, icons: number[], x: number, y: number, width: number): number {
+    return this.drawLabelAndIcons(label, icons, x, y, width, this.maxIconsPerLineInWidth(width));
+  }
+
+  weakElementIcons(): number[] {
+    return $dataSystem.elements
       .map((_, index) => index)
       .filter((elementId) => this.elementRate(elementId) > 1)
-      .map((elementId) => $gameSystem.elementIconIndex(elementId))
-      .concat(
-        $dataStates
-          .filter((state) => state && this.stateRate(state.id) > 1 && !this.isExcludedWeakState(state.id))
-          .map((state) => state.iconIndex)
-      )
-      .concat(
-        STATUS_NAMES.filter((_, index) => {
-          return settings.displayDebuffStatus && this.debuffRate(index) > settings.debuffStatusThreshold.weak.large;
-        }).map((statusName) => $gameSystem.largeDebuffStatusIconIndex(statusName))
-      )
+      .map((elementId) => $gameSystem.elementIconIndex(elementId));
+  }
+
+  weakStateIcons(): number[] {
+    return $dataStates
+      .filter((state) => state && this.stateRate(state.id) > 1 && !this.isExcludedWeakState(state.id))
+      .map((state) => state.iconIndex);
+  }
+
+  weakDebuffIcons(): number[] {
+    if (!settings.displayDebuffStatus) {
+      return [];
+    }
+    return STATUS_NAMES.filter((_, index) => this.debuffRate(index) > settings.debuffStatusThreshold.weak.large)
+      .map((statusName) => $gameSystem.largeDebuffStatusIconIndex(statusName))
       .concat(
         STATUS_NAMES.filter((_, index) => {
           const debuffRate = this.debuffRate(index);
           return (
-            settings.displayDebuffStatus &&
             debuffRate <= settings.debuffStatusThreshold.weak.large &&
             debuffRate > settings.debuffStatusThreshold.weak.small
           );
         }).map((statusName) => $gameSystem.smallDebuffStatusIconIndex(statusName))
       );
-    this.changeTextColor(this.systemColor());
-    this.drawText(settings.weakElementAndStateLabel, x, y, width);
+  }
 
-    const iconBaseY = y + this.lineHeight();
-    targetIcons.forEach((icon, index) => {
-      this.drawIcon(
-        icon,
-        x + 32 * (index % this.maxIconsPerLine()),
-        iconBaseY + 32 * Math.floor(index / this.maxIconsPerLine())
+  resistElementIcons(): number[] {
+    return $dataSystem.elements
+      .map((_, index) => index)
+      .filter((elementId) => {
+        const elementRate = this.elementRate(elementId);
+        return elementRate < 1 && (!this.isDevideResistAndNoEffect() || elementRate > 0);
+      })
+      .map((elementId) => $gameSystem.elementIconIndex(elementId));
+  }
+
+  resistStateIcons(): number[] {
+    return $dataStates
+      .filter((state) => {
+        if (!state) {
+          return false;
+        }
+        const stateRate = this.stateRate(state.id);
+        return (
+          stateRate < 1 &&
+          !this.isExcludedResistState(state.id) &&
+          (!this.isDevideResistAndNoEffect() || stateRate > 0)
+        );
+      })
+      .map((state) => state.iconIndex);
+  }
+
+  resistDebuffIcons(): number[] {
+    if (!settings.displayDebuffStatus) {
+      return [];
+    }
+    return STATUS_NAMES.filter((_, index) => {
+      const debuffRate = this.debuffRate(index);
+      return (
+        debuffRate < settings.debuffStatusThreshold.resist.large &&
+        (!this.isDevideResistAndNoEffect() || debuffRate > 0)
       );
-    });
-    this._weakLines = Math.floor(targetIcons.length / (this.maxIconsPerLine() + 1)) + 1;
+    })
+      .map((statusName) => $gameSystem.largeDebuffStatusIconIndex(statusName))
+      .concat(
+        STATUS_NAMES.filter((_, index) => {
+          const debuffRate = this.debuffRate(index);
+          return (
+            debuffRate >= settings.debuffStatusThreshold.resist.large &&
+            debuffRate < settings.debuffStatusThreshold.resist.small
+          );
+        }).map((statusName) => $gameSystem.smallDebuffStatusIconIndex(statusName))
+      );
+  }
+
+  noEffectElementIcons(): number[] {
+    return $dataSystem.elements
+      .map((_, index) => index)
+      .filter((elementId) => this.elementRate(elementId) <= 0)
+      .map((elementId) => $gameSystem.elementIconIndex(elementId));
+  }
+
+  noEffectStateIcons(): number[] {
+    return $dataStates
+      .filter((state) => state && this.stateRate(state.id) <= 0 && !this.isExcludedResistState(state.id))
+      .map((state) => state.iconIndex);
+  }
+
+  noEffectDebuffIcons(): number[] {
+    if (!settings.displayDebuffStatus) {
+      return [];
+    }
+    return STATUS_NAMES.filter((_, index) => this.debuffRate(index) <= 0)
+      .map((statusName) => $gameSystem.largeDebuffStatusIconIndex(statusName));
+  }
+
+  /**
+   * @param {number} x X座標
+   * @param {number} y Y座標
+   * @param {number} width 横幅
+   */
+  drawWeakElementsAndStates(x: number, y: number, width: number): void {
+    this._weakLines = this.drawLabelAndIcons(
+      settings.weakElementAndStateLabel,
+      this.weakElementIcons().concat(this.weakStateIcons(), this.weakDebuffIcons()),
+      x,
+      y,
+      width,
+      this.maxIconsPerLine()
+    );
+  }
+
+  /**
+   * @return アイコンの行数
+   */
+  drawWeakElements(x: number, y: number, width: number): number {
+    return this.drawSeparatedLabelAndIcons(this.weakElementLabel(), this.weakElementIcons(), x, y, width);
+  }
+
+  /**
+   * @return アイコンの行数
+   */
+  drawWeakStates(x: number, y: number, width: number): number {
+    return this.drawSeparatedLabelAndIcons(this.weakStateLabel(), this.weakStateIcons(), x, y, width);
+  }
+
+  /**
+   * @return アイコンの行数
+   */
+  drawWeakDebuffs(x: number, y: number, width: number): number {
+    return this.drawSeparatedLabelAndIcons(this.weakDebuffLabel(), this.weakDebuffIcons(), x, y, width);
   }
 
   /**
@@ -988,60 +1313,35 @@ class Window_EnemyBookStatus extends Window_Selectable {
    * @param {number} width 横幅
    */
   drawResistElementsAndStates(x: number, y: number, width: number): void {
-    const targetIcons = $dataSystem.elements
-      .map((_, index) => index)
-      .filter((elementId) => {
-        const elementRate = this.elementRate(elementId);
-        return elementRate < 1 && (!settings.devideResistAndNoEffect || elementRate > 0);
-      })
-      .map((elementId) => $gameSystem.elementIconIndex(elementId))
-      .concat(
-        $dataStates
-          .filter((state) => {
-            if (!state) {
-              return false;
-            }
-            const stateRate = this.stateRate(state.id);
-            return (
-              stateRate < 1 &&
-              !this.isExcludedResistState(state.id) &&
-              (!settings.devideResistAndNoEffect || stateRate > 0)
-            );
-          })
-          .map((state) => state.iconIndex)
-      )
-      .concat(
-        STATUS_NAMES.filter((_, index) => {
-          const debuffRate = this.debuffRate(index);
-          return (
-            settings.displayDebuffStatus &&
-            debuffRate < settings.debuffStatusThreshold.resist.large &&
-            (!settings.devideResistAndNoEffect || debuffRate > 0)
-          );
-        }).map((statusName) => $gameSystem.largeDebuffStatusIconIndex(statusName))
-      )
-      .concat(
-        STATUS_NAMES.filter((_, index) => {
-          const debuffRate = this.debuffRate(index);
-          return (
-            settings.displayDebuffStatus &&
-            debuffRate >= settings.debuffStatusThreshold.resist.large &&
-            debuffRate < settings.debuffStatusThreshold.resist.small
-          );
-        }).map((statusName) => $gameSystem.smallDebuffStatusIconIndex(statusName))
-      );
-    this.changeTextColor(this.systemColor());
-    this.drawText(settings.resistElementAndStateLabel, x, y, width);
+    this._resistLines = this.drawLabelAndIcons(
+      settings.resistElementAndStateLabel,
+      this.resistElementIcons().concat(this.resistStateIcons(), this.resistDebuffIcons()),
+      x,
+      y,
+      width,
+      this.maxIconsPerLine()
+    );
+  }
 
-    const iconBaseY = y + this.lineHeight();
-    targetIcons.forEach((icon, index) => {
-      this.drawIcon(
-        icon,
-        x + 32 * (index % this.maxIconsPerLine()),
-        iconBaseY + 32 * Math.floor(index / this.maxIconsPerLine())
-      );
-    });
-    this._resistLines = Math.floor(targetIcons.length / (this.maxIconsPerLine() + 1)) + 1;
+  /**
+   * @return アイコンの行数
+   */
+  drawResistElements(x: number, y: number, width: number): number {
+    return this.drawSeparatedLabelAndIcons(this.resistElementLabel(), this.resistElementIcons(), x, y, width);
+  }
+
+  /**
+   * @return アイコンの行数
+   */
+  drawResistStates(x: number, y: number, width: number): number {
+    return this.drawSeparatedLabelAndIcons(this.resistStateLabel(), this.resistStateIcons(), x, y, width);
+  }
+
+  /**
+   * @return アイコンの行数
+   */
+  drawResistDebuffs(x: number, y: number, width: number): number {
+    return this.drawSeparatedLabelAndIcons(this.resistDebuffLabel(), this.resistDebuffIcons(), x, y, width);
   }
 
   /**
@@ -1060,30 +1360,34 @@ class Window_EnemyBookStatus extends Window_Selectable {
    * @param {number} width 横幅
    */
   drawNoEffectElementsAndStates(x: number, y: number, width: number): void {
-    const targetIcons = $dataSystem.elements
-      .map((_, index) => index)
-      .filter((elementId) => this.elementRate(elementId) <= 0)
-      .map((elementId) => $gameSystem.elementIconIndex(elementId))
-      .concat(
-        $dataStates
-          .filter((state) => state && this.stateRate(state.id) <= 0 && !this.isExcludedResistState(state.id))
-          .map((state) => state.iconIndex)
-      )
-      .concat(
-        STATUS_NAMES.filter((_, index) => {
-          return settings.displayDebuffStatus && this.debuffRate(index) <= 0;
-        }).map((statusName) => $gameSystem.largeDebuffStatusIconIndex(statusName))
-      );
     this.drawNoEffectsLabel(x, y, width);
+    this.drawIconList(
+      this.noEffectElementIcons().concat(this.noEffectStateIcons(), this.noEffectDebuffIcons()),
+      x,
+      y + this.lineHeight(),
+      this.maxIconsPerLine()
+    );
+  }
 
-    const iconBaseY = y + this.lineHeight();
-    targetIcons.forEach((icon, index) => {
-      this.drawIcon(
-        icon,
-        x + 32 * (index % this.maxIconsPerLine()),
-        iconBaseY + 32 * Math.floor(index / this.maxIconsPerLine())
-      );
-    });
+  /**
+   * @return アイコンの行数
+   */
+  drawNoEffectElements(x: number, y: number, width: number): number {
+    return this.drawSeparatedLabelAndIcons(this.noEffectElementLabel(), this.noEffectElementIcons(), x, y, width);
+  }
+
+  /**
+   * @return アイコンの行数
+   */
+  drawNoEffectStates(x: number, y: number, width: number): number {
+    return this.drawSeparatedLabelAndIcons(this.noEffectStateLabel(), this.noEffectStateIcons(), x, y, width);
+  }
+
+  /**
+   * @return アイコンの行数
+   */
+  drawNoEffectDebuffs(x: number, y: number, width: number): number {
+    return this.drawSeparatedLabelAndIcons(this.noEffectDebuffLabel(), this.noEffectDebuffIcons(), x, y, width);
   }
 
   /**
