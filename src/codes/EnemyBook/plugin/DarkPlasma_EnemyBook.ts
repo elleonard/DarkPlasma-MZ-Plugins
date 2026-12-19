@@ -524,6 +524,8 @@ class Window_EnemyBookStatus extends Window_Selectable {
   _weakLines: number;
   _resistLines: number;
 
+  _options: Window_EnemyBookStatusOptions;
+
   initialize(rect: Rectangle): void {
     super.initialize(rect);
     this._enemy = null;
@@ -535,9 +537,41 @@ class Window_EnemyBookStatus extends Window_Selectable {
     this._enemySprite = new Sprite();
     this._enemySprite.anchor.x = 0.5;
     this._enemySprite.anchor.y = 0.5;
-    this._enemySprite.x = settings.enemyImageView.x;
-    this._enemySprite.y = settings.enemyImageView.y;
+    this.updateEnemySpritePosition();
     this.addChildToBack(this._enemySprite);
+  }
+
+  updateEnemySpritePosition(): void {
+    this._enemySprite.x = this.enemyImageX();
+    this._enemySprite.y = this.enemyImageY();
+  }
+
+  /**
+   * 表示座標を設定する
+   * 指定しなかった項目は現在の設定を維持する
+   */
+  setOptions(options: Window_EnemyBookStatusOptions): void {
+    const current = this.options();
+    (Object.keys(options) as (keyof Window_EnemyBookStatusOptions)[]).forEach((key) => {
+      current[key] = options[key];
+    });
+    this.updateEnemySpritePosition();
+    this.refresh();
+  }
+
+  options(): Window_EnemyBookStatusOptions {
+    if (!this._options) {
+      this._options = {};
+    }
+    return this._options;
+  }
+
+  enemyImageX(): number {
+    return this.options().enemyImageX ?? settings.enemyImageView.x;
+  }
+
+  enemyImageY(): number {
+    return this.options().enemyImageY ?? settings.enemyImageView.y;
   }
 
   public maxCols(): number {
@@ -614,80 +648,80 @@ class Window_EnemyBookStatus extends Window_Selectable {
     return Math.floor(this.contentsWidth() / this.maxCols()) - this.itemPadding();
   }
 
-  levelX() {
-    return this.columnX(1);
+  levelX(): number {
+    return this.options().levelX ?? this.columnX(1);
   }
 
-  levelY() {
-    return 0;
+  levelY(): number {
+    return this.options().levelY ?? 0;
   }
 
-  nameX() {
-    return this.columnX(0);
+  nameX(): number {
+    return this.options().nameX ?? this.columnX(0);
   }
 
-  nameY() {
-    return 0;
+  nameY(): number {
+    return this.options().nameY ?? 0;
   }
 
-  statusX() {
-    return this.columnX(1);
+  statusX(): number {
+    return this.options().statusX ?? this.columnX(1);
   }
 
-  statusY() {
-    return this.lineHeight() + this.itemPadding();
+  statusY(): number {
+    return this.options().statusY ?? this.lineHeight() + this.itemPadding();
   }
 
-  expX() {
-    return this.columnX(0);
+  expX(): number {
+    return this.options().expX ?? this.columnX(0);
   }
 
-  goldX() {
-    return this.expX() + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
+  goldX(): number {
+    return this.options().goldX ?? this.expX() + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
   }
 
-  expY() {
-    return this.lineHeight() * 9 + this.itemPadding();
+  expY(): number {
+    return this.options().expY ?? this.lineHeight() * 9 + this.itemPadding();
   }
 
-  goldY() {
-    return this.expY();
+  goldY(): number {
+    return this.options().goldY ?? this.expY();
   }
 
-  dropItemsX() {
-    return this.columnX(0);
+  dropItemsX(): number {
+    return this.options().dropItemsX ?? this.columnX(0);
   }
 
-  dropItemsY() {
-    return this.lineHeight() * 6 + this.itemPadding();
+  dropItemsY(): number {
+    return this.options().dropItemsY ?? this.lineHeight() * 6 + this.itemPadding();
   }
 
-  weakX() {
-    return this.columnX(0);
+  weakX(): number {
+    return this.options().weakX ?? this.columnX(0);
   }
 
-  weakY() {
-    return this.lineHeight() * 10 + this.itemPadding();
+  weakY(): number {
+    return this.options().weakY ?? this.lineHeight() * 10 + this.itemPadding();
   }
 
   weakAndResistWidth() {
     return this.columnWidth();
   }
 
-  resistX() {
-    return this.columnX(0);
+  resistX(): number {
+    return this.options().resistX ?? this.columnX(0);
   }
 
-  resistY() {
-    return this.lineHeight() * (11 + this._weakLines) + this.itemPadding();
+  resistY(): number {
+    return this.options().resistY ?? this.lineHeight() * (11 + this._weakLines) + this.itemPadding();
   }
 
-  noEffectX() {
-    return this.columnX(0);
+  noEffectX(): number {
+    return this.options().noEffectX ?? this.columnX(0);
   }
 
-  noEffectY() {
-    return this.lineHeight() * (12 + this._weakLines + this._resistLines) + this.itemPadding();
+  noEffectY(): number {
+    return this.options().noEffectY ?? this.lineHeight() * (12 + this._weakLines + this._resistLines) + this.itemPadding();
   }
 
   drawPage(): void {
@@ -721,11 +755,11 @@ class Window_EnemyBookStatus extends Window_Selectable {
   }
 
   descriptionX(): number {
-    return settings.devideResistAndNoEffect ? this.contentsWidth() / 2 + this.itemPadding() / 2 : 0;
+    return this.options().descriptionX ?? (settings.devideResistAndNoEffect ? this.contentsWidth() / 2 + this.itemPadding() / 2 : 0);
   }
 
   descriptionY(): number {
-    return this.itemPadding() + this.lineHeight() * 14;
+    return this.options().descriptionY ?? this.itemPadding() + this.lineHeight() * 14;
   }
 
   descriptionWidth(): number {
@@ -784,7 +818,7 @@ class Window_EnemyBookStatus extends Window_Selectable {
     this.resetTextColor();
     this.drawText(`${enemy.exp}`, x, y, this.expWidth(), 'right');
     this.changeTextColor(this.systemColor());
-    this.drawText(TextManager.expA, this.expWidth() + 6, y, 0);
+    this.drawText(TextManager.expA, x + this.expWidth() + 6, y, 0);
     this.drawGold(this.goldX(), this.goldY());
   }
 

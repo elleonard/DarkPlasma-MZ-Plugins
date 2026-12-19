@@ -6,6 +6,13 @@ import { dedent } from '@qnighy/dedent';
 const histories: PluginHistorySchema[] = [
   {
     date: "2026/12/19",
+    version: "6.2.0",
+    description: "ステータスウィンドウの表示座標を外部から設定するインターフェースを追加",
+  },
+  {
+    description: "経験値ラベルの描画位置がX座標の設定に追従しない不具合を修正",
+  },
+  {
     version: "6.1.0",
     description: "名前座標インターフェースの追加",
   },

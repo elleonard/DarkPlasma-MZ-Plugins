@@ -110,11 +110,47 @@ declare interface Window_EnemyBookIndex extends Window_Selectable {
   currentEnemy(): MZ.Enemy|undefined;
 }
 
+/**
+ * 図鑑ステータスウィンドウの表示座標設定
+ * 指定しなかった項目はデフォルトの座標を使用する
+ */
+type Window_EnemyBookStatusOptions = {
+  enemyImageX?: number;
+  enemyImageY?: number;
+  levelX?: number;
+  levelY?: number;
+  nameX?: number;
+  nameY?: number;
+  statusX?: number;
+  statusY?: number;
+  expX?: number;
+  expY?: number;
+  goldX?: number;
+  goldY?: number;
+  dropItemsX?: number;
+  dropItemsY?: number;
+  weakX?: number;
+  weakY?: number;
+  resistX?: number;
+  resistY?: number;
+  noEffectX?: number;
+  noEffectY?: number;
+  descriptionX?: number;
+  descriptionY?: number;
+};
+
 declare interface Window_EnemyBookStatus extends Window_Selectable {
   _enemy: MZ.Enemy|null;
   _enemySprite: Sprite;
   _weakLines: number;
   _resistLines: number;
+  _options: Window_EnemyBookStatusOptions;
+
+  setOptions(options: Window_EnemyBookStatusOptions): void;
+  options(): Window_EnemyBookStatusOptions;
+  updateEnemySpritePosition(): void;
+  enemyImageX(): number;
+  enemyImageY(): number;
 
   drawPage(): void;
   drawLevel(x: number, y: number): void;
@@ -131,6 +167,8 @@ declare interface Window_EnemyBookStatus extends Window_Selectable {
   columnWidth(): number;
   levelX(): number;
   levelY(): number;
+  nameX(): number;
+  nameY(): number;
   statusX(): number;
   statusY(): number;
   expX(): number;
