@@ -133,8 +133,10 @@ declare interface Window_EnemyBookStatus extends Window_Selectable {
   levelY(): number;
   statusX(): number;
   statusY(): number;
-  expAndGoldX(): number;
-  expAndGoldY(): number;
+  expX(): number;
+  expY(): number;
+  goldX(): number;
+  goldY(): number;
   dropItemsX(): number;
   dropItemsY(): number;
   weakX(): number;

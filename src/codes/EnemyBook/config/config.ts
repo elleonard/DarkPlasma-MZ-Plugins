@@ -6,6 +6,11 @@ import { dedent } from '@qnighy/dedent';
 const histories: PluginHistorySchema[] = [
   {
     date: "2026/12/19",
+    version: "6.0.0",
+    description: "旧座標インターフェースの削除",
+  },
+  {
+    date: "2026/12/19",
     version: "5.9.0",
     description: "表示座標関連インターフェース追加",
   },

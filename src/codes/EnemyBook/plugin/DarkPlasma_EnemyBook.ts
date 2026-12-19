@@ -630,10 +630,6 @@ class Window_EnemyBookStatus extends Window_Selectable {
     return this.lineHeight() + this.itemPadding();
   }
 
-  expAndGoldX() {
-    return this.columnX(0);
-  }
-
   expX() {
     return this.columnX(0);
   }
@@ -642,12 +638,8 @@ class Window_EnemyBookStatus extends Window_Selectable {
     return this.expX() + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
   }
 
-  expAndGoldY() {
-    return this.lineHeight() * 9 + this.itemPadding();
-  }
-
   expY() {
-    return this.expAndGoldY();
+    return this.lineHeight() * 9 + this.itemPadding();
   }
 
   goldY() {
@@ -696,7 +688,7 @@ class Window_EnemyBookStatus extends Window_Selectable {
     this.drawLevel(this.levelX(), this.levelY());
     this.drawStatus(this.statusX(), this.statusY());
 
-    this.drawExpAndGold(this.expAndGoldX(), this.expAndGoldY());
+    this.drawExpAndGold(this.expX(), this.expY());
 
     this.drawDropItems(this.dropItemsX(), this.dropItemsY(), this.columnWidth());
 
