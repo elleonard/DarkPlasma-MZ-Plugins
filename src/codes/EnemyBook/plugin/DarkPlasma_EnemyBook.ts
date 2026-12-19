@@ -634,8 +634,24 @@ class Window_EnemyBookStatus extends Window_Selectable {
     return this.columnX(0);
   }
 
+  expX() {
+    return this.columnX(0);
+  }
+
+  goldX() {
+    return this.expX() + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
+  }
+
   expAndGoldY() {
     return this.lineHeight() * 9 + this.itemPadding();
+  }
+
+  expY() {
+    return this.expAndGoldY();
+  }
+
+  goldY() {
+    return this.expY();
   }
 
   dropItemsX() {
@@ -769,12 +785,15 @@ class Window_EnemyBookStatus extends Window_Selectable {
     this.drawText(`${enemy.exp}`, x, y, this.expWidth(), 'right');
     this.changeTextColor(this.systemColor());
     this.drawText(TextManager.expA, this.expWidth() + 6, y, 0);
-    const goldX = x + this.expWidth() + 6 + this.textWidth(TextManager.expA + '  ');
+    this.drawGold(this.goldX(), this.goldY());
+  }
 
+  drawGold(x: number, y: number): void {
+    const enemy = this._enemy!;
     this.resetTextColor();
-    this.drawText(`${enemy.gold}`, goldX, y, this.goldWidth(), 'right');
+    this.drawText(`${enemy.gold}`, x, y, this.goldWidth(), 'right');
     this.changeTextColor(this.systemColor());
-    this.drawText(TextManager.currencyUnit, goldX + this.goldWidth() + 6, y, 0);
+    this.drawText(TextManager.currencyUnit, x + this.goldWidth() + 6, y, 0);
   }
 
   /**
