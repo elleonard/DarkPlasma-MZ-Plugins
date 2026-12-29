@@ -2,7 +2,7 @@
 
 function DataManager_LazyExtractDataMixIn(dataManager: typeof DataManager) {
   dataManager.lazyExtractData = function () {
-    this._lazyExtractData.forEach(data => this.lazyExtractMetadata(data));
+    this._lazyExtractData?.forEach(data => this.lazyExtractMetadata(data));
   };
 
   dataManager.pushLazyExtractData = function (data) {
