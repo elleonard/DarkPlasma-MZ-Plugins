@@ -10,6 +10,9 @@ export function createStruct<T extends string, U extends PluginParameterSchema[]
   return { name, params };
 }
 
+/**
+ * @deprecated 構造化する必要のあるパラメータはstructを用いるようにしてください
+ */
 export function createDummyParam<T extends string>(
   name: T,
   props: {
