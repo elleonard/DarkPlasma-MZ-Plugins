@@ -1,9 +1,10 @@
-// DarkPlasma_LazyExtractData 1.0.0
+// DarkPlasma_LazyExtractData 1.0.1
 // Copyright (c) 2025 DarkPlasma
 // This software is released under the MIT license.
 // http://opensource.org/licenses/mit-license.php
 
 /**
+ * 2026/12/30 1.0.1 遅延読み込み対象がひとつもない場合にエラーになる不具合を修正
  * 2025/08/25 1.0.0 最初のバージョン
  */
 
@@ -16,7 +17,7 @@
  * @url https://github.com/elleonard/DarkPlasma-MZ-Plugins/tree/release
  *
  * @help
- * version: 1.0.0
+ * version: 1.0.1
  * データベースの構造に依存するようなmetaタグなどを
  * 遅延して展開するためのプラグインです。
  *
@@ -29,7 +30,7 @@
 
   function DataManager_LazyExtractDataMixIn(dataManager) {
     dataManager.lazyExtractData = function () {
-      this._lazyExtractData.forEach((data) => this.lazyExtractMetadata(data));
+      this._lazyExtractData?.forEach((data) => this.lazyExtractMetadata(data));
     };
     dataManager.pushLazyExtractData = function (data) {
       if (!this._lazyExtractData) {
